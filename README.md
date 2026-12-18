@@ -1,0 +1,25 @@
+# Hardware design work
+
+Circuit boards drawn in KiCad, and printed parts written as code, by Fruitful Network
+Development LLC. Each folder holds the design files themselves, so they can be opened,
+checked and rebuilt.
+
+| Project | What it is | State |
+|---|---|---|
+| [`control-deck/`](control-deck/) | A 44-key keyboard: a two-layer board, a printed tray and printed keycaps | Tray and keycaps printed |
+| [`lego-cases/`](lego-cases/) | Cases for three boards that plug into LEGO®-compatible bricks | Drawn and checked; first prints under way |
+
+![The keyboard's board](control-deck/images/control-deck-pcb.png)
+
+![A case for the Raspberry Pi 4 Model B](lego-cases/images/pi4b-case.jpg)
+
+## How the work is done
+
+- **Boards** are drawn in KiCad and pass its electrical and design rule checks before
+  anything is exported for a manufacturer.
+- **Printed parts** are Python programs (CadQuery). A dimension is a number in a file, so
+  a part is changed by changing the number and building again.
+- **Every design says what is measured and what is assumed.** A part that has not been
+  printed, or a board that has not been made, is marked as such.
+
+© Fruitful Network Development LLC. Shown for review; please ask before reusing a design.

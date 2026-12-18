@@ -1,0 +1,4 @@
+# What the build scripts write
+out/
+__pycache__/
+*.py[cod]
