@@ -35,6 +35,7 @@ stack on a baseplate, on bricks and on each other.
 | `cases.py` | The three cases and the coupon. Every number says where it comes from: the maker's drawing, or an estimate |
 | `build.py` | Builds the parts as STL and STEP and checks them |
 | `render.py` | Draws the pictures on this page |
+| `plate.py` | Lays several parts out on one plate, to print them as one job |
 
 `build.py` stops with an error if a board's stand-in cuts into its tray or lid, if the lid
 cuts into the tray, if a part is not one solid, or if a case is not the size its studs say.
