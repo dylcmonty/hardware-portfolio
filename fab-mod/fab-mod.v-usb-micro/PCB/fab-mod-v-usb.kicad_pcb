@@ -2022,7 +2022,7 @@
 			(uuid "1ada5d5b-53a7-496a-aebd-df4228128af9")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/fabmod.3dshapes/RP2350-USB-A.wrl"
+		(model "${KIPRJMOD}/../../lib/fabmod.3dshapes/RP2350-USB-A.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

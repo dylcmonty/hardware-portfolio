@@ -1,6 +1,6 @@
 (fp_lib_table
   (version 7)
-  (lib (name "fabmod")(type "KiCad")(uri "${KIPRJMOD}/../lib/fabmod.pretty")(options "")(descr "The two modules"))
+  (lib (name "fabmod")(type "KiCad")(uri "${KIPRJMOD}/../../lib/fabmod.pretty")(options "")(descr "The two modules"))
   (lib (name "Capacitor_SMD")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Capacitor_SMD.pretty")(options "")(descr ""))
   (lib (name "Connector_JST")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Connector_JST.pretty")(options "")(descr ""))
   (lib (name "Diode_SMD")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/Diode_SMD.pretty")(options "")(descr ""))

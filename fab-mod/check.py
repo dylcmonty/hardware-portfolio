@@ -34,9 +34,11 @@ MODELS = "KICAD10_3DMODEL_DIR=/app/extensions/Library/3dmodels"
 # From Waveshare's dimension drawings (millimetres). `first` is the first pad's centre
 # from the USB-C end; `rows` is the distance between the two lines of pad centres.
 DRAWINGS = {
-    "v-usb": {"file": "fab-mod-v-usb", "length": 33.00, "width": 17.50, "per_side": 9,
+    "v-usb": {"folder": os.path.join("fab-mod.v-usb-micro", "PCB"), "file": "fab-mod-v-usb",
+              "length": 33.00, "width": 17.50, "per_side": 9,
               "pitch": 2.54, "first": 2.88, "rows": 17.50 - 2 * 1.13, "mount": "castellated"},
-    "v-ethernet": {"file": "fab-mod-v-ethernet", "length": 63.00, "width": 21.00, "per_side": 16,
+    "v-ethernet": {"folder": os.path.join("fab-mod.v-ethernet", "PCB"), "file": "fab-mod-v-ethernet",
+                   "length": 63.00, "width": 21.00, "per_side": 16,
                    "pitch": 2.54, "first": 1.35, "rows": 17.78, "mount": "headers"},
 }
 TOLERANCE = 0.005
@@ -296,8 +298,9 @@ def main():
     places = {}
     for board, drawing in DRAWINGS.items():
         name = drawing["file"]
-        schematic = os.path.join(HERE, board, name + ".kicad_sch")
-        layout = os.path.join(HERE, board, name + ".kicad_pcb")
+        home = os.path.join(HERE, drawing["folder"])
+        schematic = os.path.join(home, name + ".kicad_sch")
+        layout = os.path.join(home, name + ".kicad_pcb")
         folder = os.path.join(OUT, board)
         os.makedirs(folder, exist_ok=True)
         tree = load(layout)
@@ -307,7 +310,7 @@ def main():
             "2 DRC": drc(board, layout, folder),
             "3 nets": compare_nets(schematic, tree, folder),
             "4 pads": check_pads(tree, drawing),
-            "5 exports": exports(name, schematic, layout, folder, os.path.join(HERE, board, "images"), render),
+            "5 exports": exports(name, schematic, layout, folder, os.path.join(home, "images"), render),
         }
     results["both boards"] = {"6 same strip": compare_strips(places)}
     with open(os.path.join(OUT, "check-results.json"), "w", encoding="utf-8") as handle:

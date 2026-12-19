@@ -7,14 +7,14 @@ checked and rebuilt.
 | Project | What it is | State |
 |---|---|---|
 | [`control-deck/`](control-deck/) | A 44-key keyboard: a two-layer board, a printed tray and printed keycaps | Tray and keycaps printed |
-| [`lego-cases/`](lego-cases/) | Cases for three boards that plug into LEGO®-compatible bricks | Drawn and checked; first prints under way |
+| [`lego-cases/`](lego-cases/) | Cases for four boards that plug into LEGO®-compatible bricks | One printed; three drawn and checked, prints under way |
 | [`fab-mod/`](fab-mod/) | Two carrier boards for an RP2350 module, one for a USB machine and one for Ethernet | Revision A drafts: pass KiCad's checks, not fabricated |
 
 ![The keyboard's board](control-deck/images/control-deck-pcb.png)
 
 ![A case for the Raspberry Pi 4 Model B](lego-cases/images/pi4b-case.jpg)
 
-![A carrier board for the RP2350-USB-A](fab-mod/v-usb/images/angled.png)
+![A carrier board for the RP2350-USB-A](fab-mod/fab-mod.v-usb-micro/PCB/images/angled.png)
 
 ## How the work is done
 

@@ -16,7 +16,7 @@ junction it plugs into is called the Uni-mod.
 
 | | V.USB | V.Ethernet |
 |---|---|---|
-| Folder | `v-usb/` | `v-ethernet/` |
+| Folder | `fab-mod.v-usb-micro/PCB/` | `fab-mod.v-ethernet/PCB/` |
 | Module | Waveshare RP2350-USB-A, 33.00 x 17.50 mm | Waveshare RP2350-POE-ETH, 63.00 x 21.00 mm |
 | Carrier size | 33.0 x 32.5 mm | 63.0 x 33.0 mm |
 | How the module mounts | Soldered flat by its 18 castellated pads | On two 1x16 pin headers, 2.54 mm pitch |
@@ -25,8 +25,8 @@ junction it plugs into is called the Uni-mod.
 
 | V.USB | V.Ethernet |
 |---|---|
-| ![V.USB carrier, angled view](v-usb/images/angled.png) | ![V.Ethernet carrier, angled view](v-ethernet/images/angled.png) |
-| ![V.USB carrier, top](v-usb/images/top.png) | ![V.Ethernet carrier, top](v-ethernet/images/top.png) |
+| ![V.USB carrier, angled view](fab-mod.v-usb-micro/PCB/images/angled.png) | ![V.Ethernet carrier, angled view](fab-mod.v-ethernet/PCB/images/angled.png) |
+| ![V.USB carrier, top](fab-mod.v-usb-micro/PCB/images/top.png) | ![V.Ethernet carrier, top](fab-mod.v-ethernet/PCB/images/top.png) |
 
 The module shapes in the pictures are plain stand-in blocks, drawn to the modules' outline
 sizes. They are not models of the real parts.
@@ -83,10 +83,10 @@ Module pads used. Every other pad carries a no-connect mark.
 | RP2350-USB-A pad names | Settled | Waveshare's pinout picture and its schematic agree |
 | RP2350-USB-A underside | Unverified | A photo shows no parts, but the USB shells' legs come through. Whether they stand proud is not known. The carrier keeps its top copper out from under the module |
 | How far the USB-A socket overhangs the module's end | Unverified | The drawing read does not give it |
-| RP2350-POE-ETH pin names | Unverified | Read from Waveshare's labelled picture, which is a bottom view, and mirrored. No schematic was found to check it against |
-| VSYS (pin 31) is the right 5 V input on the POE-ETH | Unverified | Taken from the Pico-style pinout. Whether a diode separates it from VBUS is not known |
+| RP2350-POE-ETH pin names | Settled | Places from Waveshare's labelled picture, which is a bottom view, mirrored. Numbers and names checked against Waveshare's schematic on 2026-12-19: they agree. The schematic calls pin 25 GND; the symbol here says AGND, on the same net |
+| VSYS (pin 31) is the right 5 V input on the POE-ETH | Settled | Waveshare's schematic, 2026-12-19: pin 31 is VSYS, and the USB-C socket's VBUS reaches it through a Schottky diode. 5 V from JCOM does not reach the USB-C socket |
 | Which pins the W6300 Ethernet chip uses | Unverified | GP16 to GP21 are not on the pads. GP15 and GP22 are left unused in case they are shared |
-| What the POE-ETH does to VSYS when it is powered over Ethernet | Unverified | It may drive 5 V back out through JCOM. This needs a decision together with the highway's power question |
+| What the POE-ETH does to VSYS when it is powered over Ethernet | Settled, decision open | Waveshare's schematic, 2026-12-19: the PoE header's 5 V reaches VSYS through a second diode. Powered over Ethernet, the module would put about 5 V out on JCOM through F1. The QIDI Q2 gives no power on its port, so it does not arise there. What to do about it waits on the network's power question |
 | Room under the POE-ETH on its headers | Unverified | A header's 2.54 mm body is assumed to clear the parts under the module |
 
 ## Where this differs from the first plan
@@ -119,6 +119,19 @@ Checks 3 and 4 were also run against a wrong board and wrong drawing numbers, an
 as they should. What these checks do not show: that the pad names are right, that the
 parts are the right choice, or that a real module fits. Those wait for the modules.
 
+## Reference sheets
+
+Each version has a seven-page reference sheet: the module diagram, the schematic, a pin
+diagram for each part, the interfaces, a dimensioned top view, the parts and sources with
+their dates, and how sure each statement is.
+
+- [`fab-mod.v-usb-micro/fab-mod.v-usb-micro.pdf`](fab-mod.v-usb-micro/fab-mod.v-usb-micro.pdf)
+- [`fab-mod.v-ethernet/fab-mod.v-ethernet.pdf`](fab-mod.v-ethernet/fab-mod.v-ethernet.pdf)
+
+They are drawn from data, not by hand. The program that draws them refuses a sheet that
+disagrees with its KiCad schematic on any part, value or pin, so a sheet cannot quietly
+fall behind its board.
+
 ## For the reviewer
 
 - **Back-feed.** There is no diode in the 5 V path. On the RP2350-USB-A the 5V pad is
@@ -147,7 +160,7 @@ parts are the right choice, or that a real module fits. Those wait for the modul
 | `lib/fabmod.kicad_sym` | Symbols for the two modules |
 | `lib/fabmod.pretty/` | Footprints for the two modules |
 | `lib/fabmod.3dshapes/` | The stand-in shapes for the pictures |
-| `v-usb/`, `v-ethernet/` | Each board's project, schematic, board, library tables and `images/` |
+| `fab-mod.v-usb-micro/PCB/`, `fab-mod.v-ethernet/PCB/` | Each board's project, schematic, board, library tables and `images/` |
 
 Generated files are in git so the boards can be opened without building. Change the
 design in `build.py`, not in KiCad: a rebuild overwrites the schematic and the board.
@@ -167,8 +180,8 @@ KiCad gives tracks, zones and footprints new ids on every build, so the two `.ki
 files and the two footprints differ after a rebuild even when the design does not. The
 schematics, project files and symbols come out the same each time.
 
-To open a board by hand, open `v-usb/fab-mod-v-usb.kicad_pro` or
-`v-ethernet/fab-mod-v-ethernet.kicad_pro` in KiCad 10.
+To open a board by hand, open `fab-mod.v-usb-micro/PCB/fab-mod-v-usb.kicad_pro` or
+`fab-mod.v-ethernet/PCB/fab-mod-v-ethernet.kicad_pro` in KiCad 10.
 
 ## Sources
 
@@ -179,4 +192,4 @@ Read 2026-12-17:
   pinout picture, top and underside photos, and the schematic PDF.
 - Waveshare RP2350-POE-ETH: the product page (`https://www.waveshare.com/rp2350-poe-eth.htm`)
   and wiki (`https://www.waveshare.com/wiki/RP2350-POE-ETH`): dimension drawing and
-  labelled pinout picture. No schematic was found.
+  labelled pinout picture. Its schematic was found later and read on 2026-12-19.

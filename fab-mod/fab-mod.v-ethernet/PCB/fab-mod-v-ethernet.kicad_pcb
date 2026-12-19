@@ -3236,7 +3236,7 @@
 			(uuid "8c476157-1cc8-49d7-9393-b653bb47e055")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/fabmod.3dshapes/RP2350-POE-ETH.wrl"
+		(model "${KIPRJMOD}/../../lib/fabmod.3dshapes/RP2350-POE-ETH.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

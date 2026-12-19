@@ -1,6 +1,6 @@
 # Cases that plug into LEGO®-compatible bricks
 
-Three cases, each a tray and a lid. Outside, each is a brick: a whole number of studs long
+Four cases, each a tray and a lid. Outside, each is a brick: a whole number of studs long
 and wide, a whole number of plates tall, studs on the lid and sockets under the tray. They
 stack on a baseplate, on bricks and on each other.
 
@@ -9,13 +9,16 @@ stack on a baseplate, on bricks and on each other.
 | Case | Studs | Height | Outside, mm | Print time (0.20 mm PLA) | Filament |
 |---|---|---|---|---|---|
 | Raspberry Pi 4 Model B | 12 × 8 | 9 plates (3 bricks) | 95.8 × 63.8 × 28.8 | tray 3 h 28 min, lid 2 h 23 min | 49 g |
-| Waveshare RP2350-USB-A | 5 × 3 | 6 plates (2 bricks) | 39.8 × 23.8 × 19.2 | tray 50 min, lid 27 min | 9 g |
-| Waveshare RP2350-POE-ETH | 9 × 4 | 8 plates | 71.8 × 31.8 × 25.6 | tray 1 h 53 min, lid 56 min | 22 g |
+| Waveshare RP2350-USB-A | 5 × 3 | 7 plates | 39.8 × 23.8 × 22.4 | tray 58 min, lid 27 min | 10 g |
+| Waveshare RP2350-POE-ETH | 9 × 4 | 9 plates (3 bricks) | 71.8 × 31.8 × 28.8 | tray 2 h 1 min, lid 56 min | 24 g |
+| Waveshare Bus Servo Adapter (A) | 6 × 5 | 10 plates | 47.8 × 39.8 × 32.0 | tray 1 h 51 min, lid 47 min | 22 g |
 | Coupon: a 2 × 4 brick, to try the fit | 4 × 2 | 2 plates | 31.8 × 15.8 × 6.4 | 23 min | 3 g |
 
-![Waveshare RP2350-USB-A](images/rp2350-usb-a-case.jpg)
+![Waveshare RP2350-USB-A](images/rp2350-usb-a-case-v2.jpg)
 
-![Waveshare RP2350-POE-ETH](images/rp2350-poe-eth-case.jpg)
+![Waveshare RP2350-POE-ETH](images/rp2350-poe-eth-case-v2.jpg)
+
+![Waveshare Bus Servo Adapter (A)](images/bus-servo-adapter-case.jpg)
 
 ## How a case is built
 
@@ -24,21 +27,27 @@ stack on a baseplate, on bricks and on each other.
 - **Lid.** A flat slab: a plug that drops inside the walls and a flange that covers them,
   so every stud stands on the lid. The plug's sides lean out at 45 degrees into a matching
   seat on the walls. A ridge along each long side snaps into a groove.
-- **No supports, no screws for the lid.** Both parts print as they are modelled: the tray
-  with its sockets on the bed, the lid with its plug on the bed and its studs up.
+- **What holds the board.** A board with mounting holes is screwed to standoffs. A board
+  with none lies in a pocket of its own outline, and a spring bar is pushed through a slot
+  in each long wall, across the top of each connector. The bar is drawn half a millimetre
+  lower than the connector, so it bows and presses the board down.
+- **No supports, no screws for the lid.** Every part prints as it is modelled: the tray
+  with its sockets on the bed, the lid with its plug on the bed and its studs up, a bar on
+  its side so that it bends along its layers.
 
 ## The files
 
 | File | What it is |
 |---|---|
-| `lego.py` | Studs, sockets, a plain brick, and the tray and lid of a case before anything is cut for a board |
-| `cases.py` | The three cases and the coupon. Every number says where it comes from: the maker's drawing, or an estimate |
-| `build.py` | Builds the parts as STL and STEP and checks them |
+| `lego.py` | Studs, sockets, a plain brick, the tray and lid of a case before anything is cut for a board, and the spring bar |
+| `../<module>/lego-chassis/chassis.py` | One case each, beside the rest of what belongs to that board. Every number says where it comes from: the maker's drawing or model, a photograph, or an estimate |
+| `build.py` | Finds every `chassis.py`, builds the parts as STL and STEP, and checks them |
 | `render.py` | Draws the pictures on this page |
 | `plate.py` | Lays several parts out on one plate, to print them as one job |
 
 `build.py` stops with an error if a board's stand-in cuts into its tray or lid, if the lid
-cuts into the tray, if a part is not one solid, or if a case is not the size its studs say.
+or a bar cuts into the tray, if a part is not one solid, or if a case is not the size its
+studs say.
 
 ## What is tried and what is not
 
@@ -46,11 +55,13 @@ cuts into the tray, if a part is not one solid, or if a case is not the size its
 |---|---|
 | Checked by the build | Sizes, that each part is one solid, that no board cuts into its case |
 | Sliced | Every part, for a Creality Ender-3, with no supports |
-| Not yet tried | How hard a printed stud grips a real brick, and how hard each lid snaps in. The coupon is printed first to set that |
-| Estimated | Connector overhangs and heights that the makers' drawings do not give. `cases.py` marks each one |
+| Printed | The Raspberry Pi case, and a first design of the two RP2350 cases. In those two the board was loose: nothing held it down. They were redrawn with the pocket and the spring bars shown here |
+| Not yet printed | The two RP2350 cases as redrawn, and the servo adapter's case |
+| Estimated | Connector overhangs and heights that the makers' drawings do not give, and the thickness of the two RP2350 boards. Each `chassis.py` marks every one |
 
-Board dimensions are from the makers' drawings: Raspberry Pi's mechanical drawing for the
-Pi 4 Model B, and Waveshare's outline drawings for the two RP2350 boards.
+Board dimensions are from the makers: Raspberry Pi's mechanical drawing for the Pi 4
+Model B, Waveshare's outline drawings for the two RP2350 boards, and Waveshare's 3D model
+for the servo adapter.
 
 LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse
 these designs.

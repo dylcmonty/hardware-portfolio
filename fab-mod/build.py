@@ -6,7 +6,7 @@ Run with the Python inside the KiCad 10 flatpak, from anywhere under the home fo
     flatpak run --command=python3 org.kicad.KiCad build.py
 
 It writes the project-local library (`lib/`), and for each board a schematic, a board and a
-project file (`v-usb/`, `v-ethernet/`). Everything is derived from the tables in this file,
+project file (`fab-mod.v-usb-micro/PCB/`, `fab-mod.v-ethernet/PCB/`). Everything is derived from the tables in this file,
 so the design is changed here and rebuilt, not edited by hand. `check.py` then runs the
 checks and the exports.
 
@@ -152,6 +152,7 @@ def open_pin(ref, label, number):
 
 BOARDS = {
     "v-usb": {
+        "folder": os.path.join("fab-mod.v-usb-micro", "PCB"),
         "file": "fab-mod-v-usb",
         "title": "Fab-mod V.USB carrier",
         "short": "FAB-MOD V.USB",
@@ -164,6 +165,7 @@ BOARDS = {
                         "1": "UART0_TX", "2": "UART0_RX", "3": "STATUS"},
     },
     "v-ethernet": {
+        "folder": os.path.join("fab-mod.v-ethernet", "PCB"),
         "file": "fab-mod-v-ethernet",
         "title": "Fab-mod V.Ethernet carrier",
         "short": "FAB-MOD V.ETHERNET",
@@ -641,7 +643,7 @@ def write_module_footprints():
         text(fp, pcbnew.F_SilkS, module["symbol"], 0, 0, 1.0, 0.15)
         text(fp, pcbnew.F_SilkS, "USB-C", -half_l + 3.2, 0, 0.8, 0.12)
         model = pcbnew.FP_3DMODEL()
-        model.m_Filename = "${KIPRJMOD}/../lib/fabmod.3dshapes/%s.wrl" % module["symbol"]
+        model.m_Filename = "${KIPRJMOD}/../../lib/fabmod.3dshapes/%s.wrl" % module["symbol"]
         fp.Models().push_back(model)
         return fp, half_l, half_w
 
@@ -763,12 +765,12 @@ POWER_PATTERNS = ("GND", "+5V", "+3V3", "/+5V_IN")
 
 
 def write_tables(folder):
-    rows = ['  (lib (name "fabmod")(type "KiCad")(uri "${KIPRJMOD}/../lib/fabmod.kicad_sym")(options "")(descr "The two modules"))']
+    rows = ['  (lib (name "fabmod")(type "KiCad")(uri "${KIPRJMOD}/../../lib/fabmod.kicad_sym")(options "")(descr "The two modules"))']
     for lib in STOCK_SYMBOL_LIBS:
         rows.append('  (lib (name "%s")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/%s.kicad_sym")(options "")(descr ""))' % (lib, lib))
     with open(os.path.join(folder, "sym-lib-table"), "w", encoding="utf-8") as handle:
         handle.write("(sym_lib_table\n  (version 7)\n" + "\n".join(rows) + "\n)\n")
-    rows = ['  (lib (name "fabmod")(type "KiCad")(uri "${KIPRJMOD}/../lib/fabmod.pretty")(options "")(descr "The two modules"))']
+    rows = ['  (lib (name "fabmod")(type "KiCad")(uri "${KIPRJMOD}/../../lib/fabmod.pretty")(options "")(descr "The two modules"))']
     for lib in STOCK_FOOTPRINT_LIBS:
         rows.append('  (lib (name "%s")(type "KiCad")(uri "${KICAD10_FOOTPRINT_DIR}/%s.pretty")(options "")(descr ""))' % (lib, lib))
     with open(os.path.join(folder, "fp-lib-table"), "w", encoding="utf-8") as handle:
@@ -1145,7 +1147,7 @@ def fill_and_save(path):
 def stage(name, key):
     """One step for one board. Each runs in its own process: KiCad keeps one project open."""
     board = BOARDS[key]
-    folder = os.path.join(HERE, key)
+    folder = os.path.join(HERE, board["folder"])
     base = os.path.join(folder, board["file"])
     if name == "draw":
         os.makedirs(os.path.join(folder, "images"), exist_ok=True)

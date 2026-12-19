@@ -1,6 +1,6 @@
-"""Shared geometry for cases that plug into LEGO-compatible bricks.
+"""Shared geometry for chassis that plug into LEGO-compatible bricks.
 
-A case is a tray and a lid. Outside it is a brick: a whole number of studs long and
+A chassis is a tray and a lid. Outside it is a brick: a whole number of studs long and
 wide, a whole number of plates tall, studs on the lid and sockets under the tray, so it
 stacks on a baseplate, on bricks and on another case.
 
@@ -13,6 +13,7 @@ bed, the lid with its plug on the bed and its studs up.
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass, field
 
 import cadquery as cq
 
@@ -113,7 +114,7 @@ class Case:
     """
 
     def __init__(self, nx, ny, plates, *, wall=2.0, plug=3.0, plug_straight=1.6,
-                 flange=1.5, clear=0.15, snap=0.40, ridges=(), fit=FIT):
+                 flange=1.5, clear=0.15, snap=0.40, ridges=(), ridges_far=None, fit=FIT):
         self.nx, self.ny, self.plates, self.fit = nx, ny, plates, fit
         self.L = nx * PITCH - 2 * PLAY
         self.W = ny * PITCH - 2 * PLAY
@@ -126,7 +127,10 @@ class Case:
         self.lean = plug - plug_straight   # how far the plug's sides lean out
         self.clear = clear                 # plug to wall, each side
         self.snap = snap                   # how far a ridge stands out of the plug
-        self.ridges = tuple(ridges)        # (x0, x1) stretches that carry a ridge
+        self.ridges = tuple(ridges)        # (x0, x1) stretches that carry a ridge, at y = wall
+        # The far long wall has the same ridges unless it is given its own: a wall that
+        # is notched for cables cannot carry a ridge across the notch.
+        self.ridges_far = self.ridges if ridges_far is None else tuple(ridges_far)
         self.ridge_z = self.lid_z + plug_straight / 2
 
     def tray(self):
@@ -138,8 +142,8 @@ class Case:
         solid = sockets(solid, self.nx, self.ny, self.fit)
         # A groove a little deeper and taller than the ridge it holds.
         side = (self.snap - self.clear + 0.2) * math.sqrt(2)
-        for x0, x1 in self.ridges:
-            for y in (w, W - w):
+        for y, ridges in ((w, self.ridges), (W - w, self.ridges_far)):
+            for x0, x1 in ridges:
                 solid = solid.cut(_ridge_x(x0 - 0.5, x1 + 0.5, y, self.ridge_z, side))
         return solid
 
@@ -150,8 +154,8 @@ class Case:
         solid = solid.union(_frustum(w + c, L - w - c, w + c, W - w - c,
                                      self.lid_z + self.plug_straight, self.lean, self.lean))
         side = self.snap * math.sqrt(2)
-        for x0, x1 in self.ridges:
-            for y in (w + c, W - w - c):
+        for y, ridges in ((w + c, self.ridges), (W - w - c, self.ridges_far)):
+            for x0, x1 in ridges:
                 solid = solid.union(_ridge_x(x0, x1, y, self.ridge_z, side))
         return solid.union(studs(self.nx, self.ny, self.H, self.fit))
 
@@ -163,3 +167,96 @@ class Case:
         """A slot under the lid's edge at the x = 0 end, for a fingernail or a blade."""
         return tray.cut(box(-1, 1.2, self.W / 2 - width / 2, self.W / 2 + width / 2,
                             self.rim_z - 0.8, self.rim_z + 1))
+
+
+# --------------------------------------------------------------------------------------
+# A spring bar: what keeps a board with no mounting holes down on its supports
+# --------------------------------------------------------------------------------------
+class Bar:
+    """A flat bar pushed through a slot in one long wall, across the top of a connector,
+    into a slot in the other wall.
+
+    The slots are set so that the bar's underside is `press` lower than the top of the
+    connector it crosses. The connector bows the bar upward by that much, and the bar
+    presses the connector, and the board it is soldered to, down. How thick the board is
+    and how tall the connector is need not be known closer than the bar can bow: it
+    holds from no press at all to about a millimetre.
+
+    It prints lying on its side, so the bending is along the layers and not across them.
+
+        x          where its middle crosses the case
+        part_top   z of the top of the connector, as drawn
+        thick      the bar's thickness, top to bottom
+    """
+
+    WIDTH = 3.0       # along x
+    PRESS = 0.5       # how far the connector bows the bar, as drawn
+    SLACK = 0.6       # slot height over the bar's thickness: room for the detent, and for a bridge that sags
+    DETENT = 0.25     # a bump on top, just inside each wall, that keeps the bar from creeping out
+    RAMP = (0.5, 2.5) # each end's underside rises by this much over this length, to climb the connector
+
+    def __init__(self, case: "Case", x: float, part_top: float, thick: float):
+        self.case, self.x, self.thick = case, x, thick
+        self.ceiling = part_top - self.PRESS + thick     # top of the slots
+        self.floor = self.ceiling - thick - self.SLACK   # bottom of the slots
+
+    def slots(self, tray):
+        """Cut the two slots. Their mouths inside the case are a little taller, to lead
+        the bar's end in."""
+        c, half = self.case, self.WIDTH / 2 + 0.2
+        for y0, y1, inner0, inner1 in ((-1, c.wall + 0.01, c.wall - 0.6, c.wall + 0.01),
+                                       (c.W - c.wall - 0.01, c.W + 1, c.W - c.wall - 0.01, c.W - c.wall + 0.6)):
+            tray = tray.cut(box(self.x - half, self.x + half, y0, y1, self.floor, self.ceiling))
+            tray = tray.cut(box(self.x - half, self.x + half, inner0, inner1,
+                                self.floor - 0.4, self.ceiling + 0.4))
+        return tray
+
+    def _profile(self):
+        """The bar seen along x: (y, z) with z = 0 at its top."""
+        W, t, w = self.case.W, self.thick, self.case.wall
+        rise, run = self.RAMP
+        d = self.DETENT
+        top = [(0, 0)]
+        for y in (w + 0.25, W - w - 0.25 - 1.6):          # a detent just inside each wall
+            top += [(y, 0), (y + 0.4, d), (y + 1.2, d), (y + 1.6, 0)]
+        top += [(W, 0)]
+        return top + [(W, -t + rise), (W - run, -t), (run, -t), (0, -t + rise)]
+
+    def printed(self):
+        """The bar as it prints: on its side, the profile on the bed."""
+        return cq.Workplane("XY").polyline(self._profile()).close().extrude(self.WIDTH)
+
+    def placed(self):
+        """The bar where it sits in the case, pressed up against the tops of its slots."""
+        solid = cq.Workplane("YZ").polyline(self._profile()).close().extrude(self.WIDTH)
+        return solid.translate((self.x - self.WIDTH / 2, 0, self.ceiling))
+
+
+# --------------------------------------------------------------------------------------
+# What a chassis file hands back
+# --------------------------------------------------------------------------------------
+@dataclass
+class Design:
+    name: str
+    title: str
+    case: Case
+    tray: cq.Workplane
+    lid: cq.Workplane
+    board: list = field(default_factory=list)    # (name, solid, colour): a stand-in for the board
+    notes: list = field(default_factory=list)
+    bars: list = field(default_factory=list)     # Bar: spring bars that hold the board down
+    spare_bars: int = 1                          # printed beside the ones the chassis needs
+
+
+GREEN, STEEL, BLACK, YELLOW, WHITE = ((0.05, 0.42, 0.2), (0.75, 0.76, 0.78), (0.12, 0.12, 0.13),
+                                      (0.9, 0.75, 0.1), (0.92, 0.92, 0.9))
+
+
+def vents(tray, case, xs, z0, z1, *, near=False, far=False, width=2.0):
+    """Upright slots through the long walls. A 2 mm top bridges without support."""
+    for x in xs:
+        if near:
+            tray = tray.cut(box(x, x + width, -1, case.wall + 0.01, z0, z1))
+        if far:
+            tray = tray.cut(box(x, x + width, case.W - case.wall - 0.01, case.W + 1, z0, z1))
+    return tray
