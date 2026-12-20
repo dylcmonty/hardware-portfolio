@@ -170,6 +170,117 @@ class Case:
 
 
 # --------------------------------------------------------------------------------------
+# A case of any outline made of whole studs: a T, an L, a step
+# --------------------------------------------------------------------------------------
+def _ridge_y(y0, y1, x, z, side):
+    """`_ridge_x`, turned to run along y and centred on (x, z)."""
+    return (cq.Workplane("XY").box(side, y1 - y0, side)
+            .rotate((0, 0, 0), (0, 1, 0), 45).translate((x, (y0 + y1) / 2, z)))
+
+
+class ShapedCase(Case):
+    """A case like `Case`, on an outline made of whole studs instead of a rectangle.
+
+    `cells` are rectangles of studs, (i0, i1, j0, j1): studs i0 to i1 - 1 along x and j0
+    to j1 - 1 along y, counted from the outline's lower-left corner. Their union is the
+    outline; it must be one piece. Walls, the lid's seat, its snap ridges, the sockets
+    underneath and the studs on top follow the outline as `Case` does for a rectangle,
+    and the frame is the same: x = 0 and y = 0 are the outside of the walls at stud 0.
+
+    `ridges` are where the lid snaps in, each (axis, a0, a1, face, outward): a ridge along
+    `axis` ("x" or "y") from a0 to a1, on the wall whose inside face is at `face`, and
+    whose outside is toward `outward` (-1 or +1) along the other axis.
+    """
+
+    def __init__(self, cells, plates, *, ridges=(), **kw):
+        self.cells = [tuple(c) for c in cells]
+        nx = max(c[1] for c in self.cells) - min(c[0] for c in self.cells)
+        ny = max(c[3] for c in self.cells) - min(c[2] for c in self.cells)
+        super().__init__(nx, ny, plates, **kw)
+        self.ridges = ()
+        self.ridges_far = ()
+        self.shaped_ridges = tuple(ridges)
+        blocks = None
+        for i0, i1, j0, j1 in self.cells:
+            block = box(i0 * PITCH, i1 * PITCH, j0 * PITCH, j1 * PITCH, 0, 1)
+            blocks = block if blocks is None else blocks.union(block)
+        faces = blocks.faces("<Z").vals()
+        if len(faces) != 1:
+            raise ValueError("the cells of a ShapedCase must make one piece")
+        self._grid = faces[0].outerWire()
+
+    def inside(self, i, j) -> bool:
+        """Whether stud (i, j) is part of the outline."""
+        return any(i0 <= i < i1 and j0 <= j < j1 for i0, i1, j0, j1 in self.cells)
+
+    def _ring(self, inset):
+        """The outline moved in by `inset` from its outside, in the case's frame."""
+        wires = self._grid.offset2D(-(PLAY + inset), "intersection")
+        if len(wires) != 1:
+            raise ValueError(f"the outline does not survive an inset of {inset} mm")
+        return wires[0].translate(cq.Vector(-PLAY, -PLAY, 0))
+
+    def prism(self, inset, z0, z1):
+        """The outline moved in by `inset`, from z0 to z1."""
+        wire = self._ring(inset).translate(cq.Vector(0, 0, z0))
+        return cq.Workplane("XY").add(cq.Solid.extrudeLinear(wire, [], cq.Vector(0, 0, z1 - z0)))
+
+    def flare(self, inset, z0, grow, height):
+        """The outline moved in by `inset` at z0, widening by `grow` over `height`."""
+        low = self._ring(inset).translate(cq.Vector(0, 0, z0))
+        high = self._ring(inset - grow).translate(cq.Vector(0, 0, z0 + height))
+        return cq.Workplane("XY").add(cq.Solid.makeLoft([low, high], ruled=True))
+
+    def stud_points(self):
+        return [(PITCH * (i + 0.5) - PLAY, PITCH * (j + 0.5) - PLAY)
+                for i in range(self.nx) for j in range(self.ny) if self.inside(i, j)]
+
+    def tube_points(self):
+        return [(PITCH * i - PLAY, PITCH * j - PLAY)
+                for i in range(1, self.nx) for j in range(1, self.ny)
+                if all(self.inside(i + di, j + dj) for di in (-1, 0) for dj in (-1, 0))]
+
+    def _sockets(self, solid):
+        fit = self.fit
+        solid = solid.cut(self.prism(fit["skirt"], -1, fit["socket_depth"]))
+        points = self.tube_points()
+        if points:
+            solid = solid.union(cq.Workplane("XY").pushPoints(points)
+                                .circle(fit["tube_od"] / 2).circle(fit["tube_id"] / 2)
+                                .extrude(fit["socket_depth"]))
+        return solid
+
+    def _ridge(self, axis, a0, a1, across, side):
+        if axis == "x":
+            return _ridge_x(a0, a1, across, self.ridge_z, side)
+        return _ridge_y(a0, a1, across, self.ridge_z, side)
+
+    def tray(self):
+        w = self.wall
+        solid = self.prism(0, 0, self.rim_z)
+        solid = solid.cut(self.prism(w, self.floor, self.rim_z + 1))
+        solid = solid.cut(self.flare(w, self.lid_z + self.plug_straight, self.lean + 0.01, self.lean + 0.01))
+        solid = self._sockets(solid)
+        side = (self.snap - self.clear + 0.2) * math.sqrt(2)
+        for axis, a0, a1, face, _ in self.shaped_ridges:
+            solid = solid.cut(self._ridge(axis, a0 - 0.5, a1 + 0.5, face, side))
+        return solid
+
+    def lid(self):
+        w, c = self.wall, self.clear
+        solid = self.prism(0, self.rim_z, self.H)
+        solid = solid.union(self.prism(w + c, self.lid_z, self.rim_z))
+        solid = solid.union(self.flare(w + c, self.lid_z + self.plug_straight, self.lean, self.lean))
+        side = self.snap * math.sqrt(2)
+        for axis, a0, a1, face, outward in self.shaped_ridges:
+            solid = solid.union(self._ridge(axis, a0, a1, face + outward * c * -1, side))
+        one = (cq.Workplane("XY").circle(self.fit["stud_d"] / 2).extrude(self.fit["stud_h"])
+               .faces(">Z").edges().chamfer(self.fit["stud_chamfer"])).val()
+        return solid.union(cq.Workplane("XY").add(cq.Compound.makeCompound(
+            [one.translate(cq.Vector(x, y, self.H)) for x, y in self.stud_points()])))
+
+
+# --------------------------------------------------------------------------------------
 # A spring bar: what keeps a board with no mounting holes down on its supports
 # --------------------------------------------------------------------------------------
 class Bar:
