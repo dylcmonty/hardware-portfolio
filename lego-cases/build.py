@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 MODULES = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from lego import PITCH, PLATE, PLAY, brick  # noqa: E402
+from lego import PITCH, PLATE, PLAY, ROOM, brick  # noqa: E402
 
 TRAY_COLOUR = cq.Color(0.80, 0.82, 0.84)
 LID_COLOUR = cq.Color(0.83, 0.16, 0.14)
@@ -154,6 +154,8 @@ def export(design, out: Path) -> list[str]:
     assembly.add(design.lid.val().translate(cq.Vector(0, 0, LIFT)).scale(scale),
                  name="lid", color=LID_COLOUR)
     for number, (name, solid, colour) in enumerate(design.board):
+        if name.startswith(ROOM):
+            continue
         assembly.add(solid.val().scale(scale), name=f"board{number}", color=cq.Color(*colour))
     for number, bar in enumerate(design.bars):
         assembly.add(bar.placed().val().scale(scale), name=f"bar{number}", color=BAR_COLOUR)

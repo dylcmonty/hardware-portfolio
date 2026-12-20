@@ -1,6 +1,6 @@
 # Cases that plug into LEGO®-compatible bricks
 
-Four cases, each a tray and a lid. Outside, each is a brick: a whole number of studs long
+Five cases, each a tray and a lid. Outside, each is a brick: a whole number of studs long
 and wide, a whole number of plates tall, studs on the lid and sockets under the tray. They
 stack on a baseplate, on bricks and on each other.
 
@@ -12,6 +12,7 @@ stack on a baseplate, on bricks and on each other.
 | Waveshare RP2350-USB-A | 5 × 3 | 7 plates | 39.8 × 23.8 × 22.4 | tray 58 min, lid 27 min | 10 g |
 | Waveshare RP2350-POE-ETH | 9 × 4 | 9 plates (3 bricks) | 71.8 × 31.8 × 28.8 | tray 2 h 1 min, lid 56 min | 24 g |
 | Waveshare Bus Servo Adapter (A) | 6 × 5 | 10 plates | 47.8 × 39.8 × 32.0 | tray 1 h 51 min, lid 47 min | 22 g |
+| Junction module: a gigabit switch board, a WIZnet W5500 board and two HARTING ix Industrial jacks | 9 × 11 | 10 plates | 71.8 × 87.8 × 32.0 | tray 4 h 16 min, lid 2 h 27 min | 56 g |
 | Coupon: a 2 × 4 brick, to try the fit | 4 × 2 | 2 plates | 31.8 × 15.8 × 6.4 | 23 min | 3 g |
 
 ![Waveshare RP2350-USB-A](images/rp2350-usb-a-case-v2.jpg)
@@ -19,6 +20,15 @@ stack on a baseplate, on bricks and on each other.
 ![Waveshare RP2350-POE-ETH](images/rp2350-poe-eth-case-v2.jpg)
 
 ![Waveshare Bus Servo Adapter (A)](images/bus-servo-adapter-case.jpg)
+
+![The junction module's case](images/uni-mod-case.jpg)
+
+The junction module's case is built in two storeys. The two ix Industrial jacks snap into
+HARTING's own panel cutout in the side walls, low down and back to back; the switch
+board stands on posts above them, with room over the jacks for their wires; the W5500
+board lies across the back. Cut through the jacks:
+
+![The junction module's case, cut through the two jacks](images/uni-mod-case-section.jpg)
 
 ## How a case is built
 
@@ -56,12 +66,13 @@ studs say.
 | Checked by the build | Sizes, that each part is one solid, that no board cuts into its case |
 | Sliced | Every part, for a Creality Ender-3, with no supports |
 | Printed | The Raspberry Pi case, and a first design of the two RP2350 cases. In those two the board was loose: nothing held it down. They were redrawn with the pocket and the spring bars shown here |
-| Not yet printed | The two RP2350 cases as redrawn, and the servo adapter's case |
-| Estimated | Connector overhangs and heights that the makers' drawings do not give, and the thickness of the two RP2350 boards. Each `chassis.py` marks every one |
+| Not yet printed | The two RP2350 cases as redrawn, the servo adapter's case, and the junction module's case |
+| Estimated | Connector overhangs and heights that the makers' drawings do not give, and the thickness of the two RP2350 boards. In the junction module's case, the switch board's hole positions are read off a product photograph, and the heights of its parts are estimates. Each `chassis.py` marks every one |
 
 Board dimensions are from the makers: Raspberry Pi's mechanical drawing for the Pi 4
 Model B, Waveshare's outline drawings for the two RP2350 boards, and Waveshare's 3D model
-for the servo adapter.
+for the servo adapter, HARTING's drawing and 3D model for the ix Industrial jack, and
+Adafruit's board file for the W5500 board.
 
 LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse
 these designs.

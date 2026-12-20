@@ -346,6 +346,9 @@ class Bar:
 # --------------------------------------------------------------------------------------
 # What a chassis file hands back
 # --------------------------------------------------------------------------------------
+ROOM = "room:"
+
+
 @dataclass
 class Design:
     name: str
@@ -353,7 +356,9 @@ class Design:
     case: Case
     tray: cq.Workplane
     lid: cq.Workplane
-    board: list = field(default_factory=list)    # (name, solid, colour): a stand-in for the board
+    board: list = field(default_factory=list)    # (name, solid, colour): a stand-in for the board,
+                                                 # or, named ROOM..., room kept clear for a plug or
+                                                 # a lead: checked like a part, and not drawn
     notes: list = field(default_factory=list)
     bars: list = field(default_factory=list)     # Bar: spring bars that hold the board down
     spare_bars: int = 1                          # printed beside the ones the chassis needs

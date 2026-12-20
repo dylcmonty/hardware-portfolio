@@ -7,7 +7,7 @@ checked and rebuilt.
 | Project | What it is | State |
 |---|---|---|
 | [`control-deck/`](control-deck/) | A 44-key keyboard: a two-layer board, a printed tray and printed keycaps | Tray and keycaps printed |
-| [`lego-cases/`](lego-cases/) | Cases for four boards that plug into LEGO®-compatible bricks | One printed; three drawn and checked, prints under way |
+| [`lego-cases/`](lego-cases/) | Cases for four boards and a junction module that plug into LEGO®-compatible bricks | One printed; four drawn and checked, prints under way |
 | [`fab-mod/`](fab-mod/) | Two carrier boards for an RP2350 module, one for a USB machine and one for Ethernet | Revision A drafts: pass KiCad's checks, not fabricated |
 | [`modules/`](modules/) | A scanner arm and an energy monitor in use, with their wiring, and the junction module's wiring map | Scanner arm and Ener-mod built; the junction's wiring at revision B, not verified |
 

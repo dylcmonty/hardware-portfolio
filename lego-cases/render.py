@@ -17,6 +17,7 @@ from cadquery.vis import show
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build  # noqa: E402
+from lego import ROOM  # noqa: E402
 
 LIFT = 14.0
 
@@ -26,7 +27,9 @@ def picture(design, path: Path, *, roll=-62, elevation=-58, lid=True) -> None:
     assembly.add(design.tray, name="tray", color=cq.Color(0.80, 0.82, 0.84))
     if lid:
         assembly.add(design.lid.translate((0, 0, LIFT)), name="lid", color=cq.Color(0.83, 0.16, 0.14))
-    for number, (_, solid, colour) in enumerate(design.board):
+    for number, (name, solid, colour) in enumerate(design.board):
+        if name.startswith(ROOM):
+            continue
         assembly.add(solid, name=f"board{number}", color=cq.Color(*colour))
     for number, bar in enumerate(design.bars):
         assembly.add(bar.placed(), name=f"bar{number}", color=cq.Color(0.95, 0.62, 0.10))
